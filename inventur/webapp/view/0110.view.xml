@@ -1,0 +1,146 @@
+<mvc:View controllerName="trim.inventur.controller.0110"
+    xmlns:mvc="sap.ui.core.mvc" displayBlock="true"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:layout="sap.ui.layout"
+    xmlns:core="sap.ui.core">
+    <Page>
+        <customHeader>
+            <Toolbar>
+                <Button type="Back" press="onNavBack"/>
+                <Image src="../ui5_ui5/sap/ztrim_mde_einl/img/trafagLogo.png" height="2rem"/>
+                <Label text="{= ${PosModel>/Adhoc} ? ${i18n>titleAdhoc} : ${i18n>title} }" design="Bold"/>
+                <ToolbarSpacer/>
+
+                <Text text="{appHeaderInfo>/userId} / {appHeaderInfo>/systemId} / {appHeaderInfo>/client} / {appHeaderInfo>/screenNumber}" />
+
+            </Toolbar>
+        </customHeader>
+        <content>
+            <VBox>
+                <f:SimpleForm editable="true"
+                              layout="ResponsiveGridLayout"
+                              labelSpanXL="2"
+                              labelSpanL="2"
+                              labelSpanM="3"
+                              labelSpanS="4"
+                              adjustLabelSpan="false"
+                              emptySpanXL="0"
+                              emptySpanL="0"
+                              emptySpanM="0"
+                              emptySpanS="0"
+                              columnsXL="1"
+                              columnsL="1"
+                              columnsM="1"
+                              singleContainerFullSize="false">
+                    <f:content>
+                        <Label text="{i18n>labIvnum}"/>
+                        <Input editable="false" value="{PosModel>/Lgnum}">
+                            <layoutData>
+                                <layout:GridData span="XL2 L2 M3 S8"/>
+                            </layoutData>
+                        </Input>
+                        <Input editable="false" value="{PosModel>/Ivnum}">
+                            <layoutData>
+                                <layout:GridData span="XL8 L8 M6 S12"/>
+                            </layoutData>
+                        </Input>
+                        <Label text="{i18n>labLgtyp}"/>
+                        <Input editable="false" value="{PosModel>/Lgtyp}">
+                            <layoutData>
+                                <layout:GridData span="XL2 L2 M3 S4"/>
+                            </layoutData>
+                        </Input>
+                        <Input editable="false" value="{PosModel>/Lgpla}">
+                            <layoutData>
+                                <layout:GridData span="XL8 L8 M6 S4"/>
+                            </layoutData>
+                        </Input>                                      
+                    </f:content>
+                </f:SimpleForm>
+                <Table id="idCountedItemsTable" 
+                            items="{/CountedItemsSet}" 
+                            noDataText="{i18n>noDataCounted}">
+                    <columns>
+                        <Column width="30%">
+                            <Text text="{i18n>colMatnr}"/>
+                        </Column>
+                        <Column width="15%">
+                            <Text text="{i18n>colBestq}"/>
+                        </Column>
+                        <Column >
+                            <Text text="{i18n>colCharg}"/>
+                        </Column>
+                        <Column minScreenWidth="Desktop" demandPopin="true">
+                            <Text text="{i18n>colSobkz}"/>
+                        </Column>
+                        <Column minScreenWidth="Desktop" demandPopin="true">
+                            <Text text="{i18n>colLetyp}"/>
+                        </Column>
+                        <Column>
+                            <Text text="{i18n>colMenge}"/>
+                        </Column>
+                        <Column>
+                            <Text text="{i18n>colWdatu}"/>
+                        </Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <ObjectIdentifier title="{Matnr}" text="{Maktx}"/>
+                                <Text text="{Bestq}"/>
+                                <Text text="{=${Charg} !== '' ? parseFloat(${Charg}) : '' }" />
+                                <Text text="{Sobkz} ({Sonum})" visible="{=${Sobkz} !== ''}"/>
+                                <Text text="{Letyp}"/>
+                                <ObjectNumber number="{Menge}" unit="{Meins}"/>
+                                <Text text="{
+                                                path: 'Wdatu', 
+                                                type: 'sap.ui.model.odata.type.DateTime',
+                                                constraints: {
+                                                    displayFormat: 'Date'
+                                                }
+                                            }" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                    <layoutData>
+                        <layout:GridData span="XL12 L12 M12 S12" />
+                    </layoutData>
+                </Table>
+
+                <Label text="{i18n>labMatlabel}" visible="{= !(${PosModel>/bConfirmMode} || ${PosModel>/bCancelMode}) }"/>
+                <Input id="inpMatlabelCheck" placeholder="{i18n>matlabelPlaceholder}" name='Matlabel' submit="onScan" visible="{= !(${PosModel>/bConfirmMode} || ${PosModel>/bCancelMode}) }"/>
+
+                <MessageStrip
+                    text="{i18n>invAbschliessen}"
+                    type="Information"
+                    showIcon="true"
+                    visible="{PosModel>/bConfirmMode}" 
+                    class="sapUiSmallMargin">
+                </MessageStrip>
+                <MessageStrip
+                    text="{= ${PosModel>/Adhoc} ? ${i18n>invCancelAdhoc} : ${i18n>invCancel} }"
+                    type="Error"
+                    showIcon="true"
+                    visible="{PosModel>/bCancelMode}" 
+                    class="sapUiSmallMargin">
+                </MessageStrip>
+                <Bar class="functionBar">
+                    <contentMiddle>
+                        <Button class="pushBtn" icon="sap-icon://navigation-right-arrow" type="Emphasized" text="{i18n>btnEnter}" press="onEnter" 
+                                visible="{= !(${PosModel>/bConfirmMode} || ${PosModel>/bCancelMode}) }"/>
+
+                        <Button id="btnClose" class="pushBtn" icon="sap-icon://sys-enter-2" type="Negative" text="{i18n>btnClose}" press="onFinish" 
+                                visible="{= !(${PosModel>/bConfirmMode} || ${PosModel>/bCancelMode}) }"/>
+
+                        <Button class="pushBtn" text="{i18n>btnYes}" type="Accept" visible="{PosModel>/bConfirmMode}" press="onFinishYes" />             
+                        <Button class="pushBtn" text="{i18n>btnNo}" type="Reject" visible="{PosModel>/bConfirmMode}" press="onFinishNo" />
+
+                        <Button class="pushBtn" text="{i18n>btnYes}" type="Accept" visible="{PosModel>/bCancelMode}" press="onCancelYes" />            
+                        <Button class="pushBtn" text="{i18n>btnNo}" type="Reject" visible="{PosModel>/bCancelMode}" press="onCancelNo" />
+                    </contentMiddle>
+                </Bar>               
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

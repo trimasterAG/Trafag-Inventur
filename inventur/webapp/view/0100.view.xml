@@ -1,0 +1,49 @@
+<mvc:View controllerName="trim.inventur.controller.0100"
+    xmlns:mvc="sap.ui.core.mvc" displayBlock="true"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:layout="sap.ui.layout"
+    xmlns:core="sap.ui.core">
+    <Page>
+        <customHeader>
+            <Toolbar>
+                <Button type="Back" press="onNavBack"/>
+                <Image src="../ui5_ui5/sap/ztrim_mde_einl/img/trafagLogo.png" height="2rem"/>
+                <Label text="{= ${PosModel>/Adhoc} ? ${i18n>titleAdhoc} : ${i18n>title} }" design="Bold"/>
+                <ToolbarSpacer/>
+
+                <Text text="{appHeaderInfo>/userId} / {appHeaderInfo>/systemId} / {appHeaderInfo>/client} / {appHeaderInfo>/screenNumber}" />
+
+            </Toolbar>
+        </customHeader>
+        <content>
+            <VBox>
+                <f:SimpleForm editable="true"
+                              layout="ResponsiveGridLayout"
+                              labelSpanXL="2"
+                              labelSpanL="2"
+                              labelSpanM="3"
+                              labelSpanS="4"
+                              adjustLabelSpan="false"
+                              emptySpanXL="0"
+                              emptySpanL="0"
+                              emptySpanM="0"
+                              emptySpanS="0"
+                              columnsXL="1"
+                              columnsL="1"
+                              columnsM="1"
+                              singleContainerFullSize="false">
+                    <f:content>
+                        <Label text="{i18n>labLgpla}"/>
+                        <Input id="inpLgpla" placeholder="{i18n>lgplaPlaceholder}" name='Lgpla' submit="onScan"/>
+                    </f:content>
+                </f:SimpleForm>
+                <Bar class="functionBar">
+                    <contentMiddle>
+                        <Button id="btnEnter" class="pushBtn" icon="sap-icon://navigation-right-arrow" type="Emphasized" text="{i18n>btnEnter}" press="onEnter"/>
+                    </contentMiddle>
+                </Bar>               
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

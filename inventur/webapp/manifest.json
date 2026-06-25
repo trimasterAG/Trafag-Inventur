@@ -1,0 +1,139 @@
+{
+    "_version": "1.60.0",
+    "sap.app": {
+        "id": "trim.inventur",
+        "type": "application",
+        "i18n": "i18n/i18n.properties",
+        "applicationVersion": {
+            "version": "0.0.1"
+        },
+        "title": "{{appTitle}}",
+        "description": "{{appDescription}}",
+        "resources": "resources.json",
+        "sourceTemplate": {
+            "id": "@sap/generator-fiori:basic",
+            "version": "1.19.3",
+            "toolsId": "7c7691c3-48d2-4242-9eda-6b53e1f78287"
+        },
+        "dataSources": {
+            "mainService": {
+                "uri": "/sap/opu/odata/sap/ZTRIM_MDE_INV_SRV/",
+                "type": "OData",
+                "settings": {
+                    "annotations": [],
+                    "localUri": "localService/mainService/metadata.xml",
+                    "odataVersion": "2.0"
+                }
+            }
+        }
+    },
+    "sap.ui": {
+        "technology": "UI5",
+        "icons": {
+            "icon": "",
+            "favIcon": "",
+            "phone": "",
+            "phone@2": "",
+            "tablet": "",
+            "tablet@2": ""
+        },
+        "deviceTypes": {
+            "desktop": true,
+            "tablet": true,
+            "phone": true
+        }
+    },
+    "sap.ui5": {
+        "flexEnabled": false,
+        "dependencies": {
+            "minUI5Version": "1.120.23",
+            "libs": {
+                "sap.m": {},
+                "sap.ui.core": {}
+            }
+        },
+        "contentDensities": {
+            "compact": true,
+            "cozy": true
+        },
+        "models": {
+            "i18n": {
+                "type": "sap.ui.model.resource.ResourceModel",
+                "settings": {
+                    "bundleName": "trim.inventur.i18n.i18n"
+                }
+            },
+            "": {
+                "dataSource": "mainService",
+                "preload": true,
+                "settings": {}
+            }
+        },
+        "resources": {
+            "css": [
+                {
+                    "uri": "css/style.css"
+                }
+            ]
+        },
+        "routing": {
+            "config": {
+                "routerClass": "sap.m.routing.Router",
+                "controlAggregation": "pages",
+                "controlId": "app",
+                "transition": "slide",
+                "type": "View",
+                "viewType": "XML",
+                "path": "trim.inventur.view",
+                "async": true,
+                "viewPath": "trim.inventur.view"
+            },
+            "routes": [
+                {
+                    "name": "0100",
+                    "pattern": ":?query:",
+                    "target": [
+                        "Target0100"
+                    ]
+                },
+                {
+                    "name": "0110",
+                    "pattern": "{LGNUM}/{LGTYP}/{LGPLA}/{IVNUM}/{IVPOS}",
+                    "target": [
+                        "Target0110"
+                    ]
+                },
+                {
+                    "name": "0120",
+                    "pattern": "{LGNUM}/{LGTYP}/{LGPLA}/{IVNUM}/{IVPOS}/{MATNR}",
+                    "target": [
+                        "Target0120"
+                    ]
+                }
+            ],
+            "targets": {
+                "Target0100": {
+                    "viewType": "XML",
+                    "transition": "slide",
+                    "clearControlAggregation": false,
+                    "viewId": "0100",
+                    "viewName": "0100"
+                },
+                "Target0110": {
+                    "viewId": "0110",
+                    "viewName": "0110"
+                },
+                "Target0120": {
+                    "viewId": "0120",
+                    "viewName": "0120"
+                }
+            }
+        },
+        "rootView": {
+            "viewName": "trim.inventur.view.App",
+            "type": "XML",
+            "id": "App",
+            "async": true
+        }
+    }
+}

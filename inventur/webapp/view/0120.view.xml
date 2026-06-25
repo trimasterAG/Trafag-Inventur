@@ -1,0 +1,153 @@
+<mvc:View controllerName="trim.inventur.controller.0120"
+    xmlns:mvc="sap.ui.core.mvc" displayBlock="true"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:layout="sap.ui.layout"
+    xmlns:core="sap.ui.core">
+    <Page>
+        <customHeader>
+            <Toolbar>
+                <Button type="Back" press="onNavBack"/>
+                <Image src="../ui5_ui5/sap/ztrim_mde_einl/img/trafagLogo.png" height="2rem"/>
+                <Label text="{= ${PosModel>/Adhoc} ? ${i18n>titleAdhoc} : ${i18n>title} }" design="Bold"/>
+                <ToolbarSpacer/>
+
+                <Text text="{appHeaderInfo>/userId} / {appHeaderInfo>/systemId} / {appHeaderInfo>/client} / {appHeaderInfo>/screenNumber}" />
+
+            </Toolbar>
+        </customHeader>
+        <content>
+            <VBox>
+                <f:SimpleForm editable="true"
+                              layout="ResponsiveGridLayout"
+                              labelSpanXL="2"
+                              labelSpanL="2"
+                              labelSpanM="3"
+                              labelSpanS="4"
+                              adjustLabelSpan="false"
+                              emptySpanXL="0"
+                              emptySpanL="0"
+                              emptySpanM="0"
+                              emptySpanS="0"
+                              columnsXL="1"
+                              columnsL="1"
+                              columnsM="1"
+                              singleContainerFullSize="false">
+                    <f:content>
+                        <Label text="{i18n>labIvnum}"/>
+                        <Input editable="false" value="{PosModel>/Ivpos}">
+                            <layoutData>
+                                <layout:GridData span="XL2 L2 M3 S8"/>
+                            </layoutData>
+                        </Input>
+                        <Input editable="false" value="{PosModel>/Ivnum}">
+                            <layoutData>
+                                <layout:GridData span="XL8 L8 M6 S12"/>
+                            </layoutData>
+                        </Input>
+                        <Label text="{i18n>labLgtyp}"/>
+                        <Input editable="false" value="{PosModel>/Lgtyp}">
+                            <layoutData>
+                                <layout:GridData span="XL2 L2 M3 S4"/>
+                            </layoutData>
+                        </Input>
+                        <Input editable="false" value="{PosModel>/Lgpla}">
+                            <layoutData>
+                                <layout:GridData span="XL8 L8 M6 S4"/>
+                            </layoutData>
+                        </Input>
+                        <Label text="{i18n>labMatnr}"/>
+                        <Input editable="false" value="{PosModel>/Matnr}">
+                            <layoutData>
+                                <layout:GridData span="XL2 L2 M3 S8"/>
+                            </layoutData>
+                        </Input>
+                        <Input editable="false" value="{PosModel>/Maktx}">
+                            <layoutData>
+                                <layout:GridData span="XL8 L8 M6 S12"/>
+                            </layoutData>
+                        </Input>
+                        <Label text="{i18n>labCharg}"/>
+                        <Input editable="false" value="{PosModel>/Charg}">
+                            <layoutData>
+                                <layout:GridData span="XL2 L2 M3 S8"/>
+                            </layoutData>
+                        </Input>
+                        <Label text="{i18n>labSobkz}"/>
+                        <Input editable="false" value="{PosModel>/Sobkz}">
+                            <layoutData>
+                                <layout:GridData span="XL2 L2 M3 S8"/>
+                            </layoutData>
+                        </Input>
+                        <Input editable="false" value="{PosModel>/Sonum}">
+                            <layoutData>
+                                <layout:GridData span="XL8 L8 M6 S12"/>
+                            </layoutData>
+                        </Input>
+                        <Label text="{i18n>labBestq}"/>
+                        <Input editable="false" value="{PosModel>/Bestq}">
+                            <layoutData>
+                                <layout:GridData span="XL2 L2 M3 S8"/>
+                            </layoutData>
+                        </Input>
+                        <Label text="{i18n>labLgort}"/>
+                        <Input editable="false" value="{PosModel>/Lgort}">
+                            <layoutData>
+                                <layout:GridData span="XL2 L2 M3 S8"/>
+                            </layoutData>
+                        </Input>
+                        <Label text="{i18n>labXchpf}"/>
+                        <Input editable="false" value="{PosModel>/Xchpf}">
+                            <layoutData>
+                                <layout:GridData span="XL2 L2 M3 S8"/>
+                            </layoutData>
+                        </Input>
+                        <Label text="{i18n>labDatum}"/>
+                        <Input editable="false" value="{PosModel>/Hsdat}">
+                            <layoutData>
+                                <layout:GridData span="XL2 L2 M3 S8"/>
+                            </layoutData>
+                        </Input>
+                        <Input editable="false" value="{PosModel>/Vfdat}">
+                            <layoutData>
+                                <layout:GridData span="XL8 L8 M6 S12"/>
+                            </layoutData>
+                        </Input>
+                        
+                        
+                        <Label text="{i18n>labMenge}"/>
+                        <Input id="inpMenge" value="{PosModel>/Menge}" placeholder="{i18n>mengePlaceholder}" name='Menge' submit="onScan" editable="{= !${PosModel>/Istat} }">
+                            <layoutData>
+                                <layout:GridData span="XL2 L2 M3 S4"/>
+                            </layoutData>
+                        </Input>
+                        <Input editable="false" value="{PosModel>/Meins}">
+                            <layoutData>
+                                <layout:GridData span="XL8 L8 M6 S4"/>
+                            </layoutData>
+                        </Input>
+                        <MessageStrip
+                            text="{i18n>artikelGez}"
+                            type="Warning"
+                            showIcon="true"
+                            visible="{PosModel>/Istat}" 
+                            class="sapUiSmallMargin">
+                            <layoutData>
+                                <layout:GridData span="XL12 L12 M12 S12"/>
+                            </layoutData>
+                        </MessageStrip>
+
+                    </f:content>
+                </f:SimpleForm>
+                <Bar class="functionBar">
+                    <contentMiddle>
+                        
+                        <Button class="pushBtn" icon="sap-icon://navigation-right-arrow"  type="Emphasized" text="{i18n>btnEnter}" press="onEnter" visible="{= !${PosModel>/Istat} }"/>
+                        <Button class="pushBtn" text="{i18n>btnChange}" type="Reject" visible="{= ${PosModel>/Istat} }" press="onChange"/>
+                        <Button class="pushBtn" text="{i18n>btnDelete}" type="Accept" visible="{= ${PosModel>/Istat} }" press="onDelete"/>
+                    </contentMiddle>
+                </Bar>               
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>
