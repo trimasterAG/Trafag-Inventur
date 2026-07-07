@@ -37,7 +37,8 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
                     Istat: false,
                     aCountedItems: [],
                     bConfirmMode: false,
-                    bCancelMode: false
+                    bCancelMode: false,
+                    bShowBins: false
                 });
 
                 this.getOwnerComponent().setModel(oPosModel, "PosModel");
@@ -55,6 +56,7 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
             }
 
             oPosModel.setProperty("/bConfirmMode", false);
+            oPosModel.setProperty("/bShowBins", false);
 
             this._setFocus("inpLgpla");
         },
@@ -74,6 +76,7 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
             var sScannedValue = oEvent.getSource().getValue();
             if (!sScannedValue){
                 oEvent.getSource().setValueState("Error");
+                this._setFocus("inpLgpla");
                 return;
             }
 
@@ -107,6 +110,45 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
                 oEvent.getSource().setValue("");
                 this._setFocus(oEvent.getSource().getId());
             });
-        }        
+        },
+        onLgtypSelect: function (oEvent) {
+            var oSelectedItem = oEvent.getParameter("listItem");
+            var oContext = oSelectedItem.getBindingContext();
+            var sSelectedLgtyp = oContext.getProperty("Lgtyp");
+            var sSelectedLtypt = oContext.getProperty("Ltypt");
+
+            var oPosModel = this.getOwnerComponent().getModel("PosModel");
+            
+            // Merke den selektierten Lagertyp für die Überschrift der zweiten Tabelle
+            oPosModel.setProperty("/SelectedLgtyp", sSelectedLgtyp);
+            oPosModel.setProperty("/SelectedLtypt", sSelectedLtypt || "");
+            
+            // Schalter umlegen -> Tabelle 1 verschwindet, Tabelle 2 wird sichtbar
+            oPosModel.setProperty("/bShowBins", true);
+
+            // Jetzt die zweite Tabelle filtern (OData GET für die Plätze dieses Typs)
+            var oTableLgpla = this.getView().byId("idLgplaTable");
+            var oBinding = oTableLgpla.getBinding("items");
+            
+            var aFilters = [
+                new sap.ui.model.Filter("Lgtyp", sap.ui.model.FilterOperator.EQ, sSelectedLgtyp)
+            ];
+            
+            if (oBinding) {
+                oBinding.filter(aFilters);
+            }
+
+            this._setFocus("inpLgpla");
+        },
+        onBackToLgtyp: function () {
+            var oPosModel = this.getOwnerComponent().getModel("PosModel");
+            
+            // Schalter wieder zurücksetzen -> Tabelle 1 kommt wieder
+            oPosModel.setProperty("/bShowBins", false);
+            oPosModel.setProperty("/SelectedLgtyp", "");
+            oPosModel.setProperty("/SelectedLtypt", "");
+
+            this._setFocus("inpLgpla");
+        }    
     });
 });
