@@ -58,6 +58,18 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
             oPosModel.setProperty("/bConfirmMode", false);
             oPosModel.setProperty("/bShowBins", false);
 
+            // Lagertypen-Tabelle aktualisieren
+            var oLgtypTable = this.getView().byId("idLgtypTable");
+            if (oLgtypTable && oLgtypTable.getBinding("items")) {
+                oLgtypTable.getBinding("items").refresh();
+            }
+
+            // Lagerplatz-Tabelle aktualisieren
+            var oLgplaTable = this.getView().byId("idLgplaTable");
+            if (oLgplaTable && oLgplaTable.getBinding("items")) {
+                oLgplaTable.getBinding("items").refresh();
+            }
+
             this._setFocus("inpLgpla");
         },
 
