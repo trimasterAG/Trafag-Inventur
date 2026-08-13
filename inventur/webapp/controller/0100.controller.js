@@ -33,8 +33,8 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
                     Matnr: "", Maktx: "", Charg: "", Werks: "", Lgort: "",
                     Letyp: "", Xchpf: "", Sobkz: "", Sonum: "", Meins: "",
                     Hsdat: "", Vfdat: "", Menge: "", 
-                    Adhoc: "",
-                    Istat: false,
+                    Adhoc: "", Istat: "",
+                    bIsCounted: false,
                     aCountedItems: [],
                     bConfirmMode: false,
                     bCancelMode: false,
@@ -56,7 +56,13 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
             }
 
             oPosModel.setProperty("/bConfirmMode", false);
-            oPosModel.setProperty("/bShowBins", false);
+            // oPosModel.setProperty("/bShowBins", false);
+
+            var oInpLgpla = this.getView().byId("inpLgpla");
+            if (oInpLgpla) {
+                oInpLgpla.setValue("");
+                oInpLgpla.setValueState("None");
+            }
 
             // Lagertypen-Tabelle aktualisieren
             var oLgtypTable = this.getView().byId("idLgtypTable");
@@ -67,7 +73,41 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
             // Lagerplatz-Tabelle aktualisieren
             var oLgplaTable = this.getView().byId("idLgplaTable");
             if (oLgplaTable && oLgplaTable.getBinding("items")) {
-                oLgplaTable.getBinding("items").refresh();
+                var oBindingLgpla = oLgplaTable.getBinding("items");
+                
+                // Nur prüfen, wenn die Platz-Übersicht gerade aktiv ist
+                if (oPosModel.getProperty("/bShowBins") === true) {
+                    
+                    // Wir hängen uns EINMAL an das Event, das feuert, wenn die OData-Daten geladen sind
+                    oBindingLgpla.attachEventOnce("dataReceived", function(oEvent) {
+                        var oData = oEvent.getParameter("data");
+                        
+                        if (oData && oData.results) {
+                            var bHasOpenBins = false;
+                            
+                            // Alle geladenen Plätze durchlaufen und prüfen, ob noch etwas offen ist
+                            for (var i = 0; i < oData.results.length; i++) {
+                                if (parseFloat(oData.results[i].Ivoff) > 0) {
+                                    bHasOpenBins = true;
+                                    break; // Sobald einer offen ist, reicht uns das, wir können abbrechen
+                                }
+                            }
+                            
+                            // Wenn alles auf 0 steht (oder die Liste ganz leer ist) -> Zurück zu den Lagertypen!
+                            if (!bHasOpenBins) {
+                                oPosModel.setProperty("/bShowBins", false);
+                                oPosModel.setProperty("/SelectedLgtyp", "");
+                                oPosModel.setProperty("/SelectedLtypt", "");
+                                
+                                // Fokus auf das Scan-Feld sicherstellen
+                                this._setFocus("inpLgpla"); 
+                            }
+                        }
+                    }.bind(this));
+                }
+                
+                // Request ans Backend abschicken
+                oBindingLgpla.refresh();
             }
 
             this._setFocus("inpLgpla");
@@ -75,8 +115,16 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
 
         _setFocus: function (sId) {
             setTimeout(function(){
-                this.getView().byId(sId).focus();
-                this.getView().byId(sId).selectText(0,99);
+                var oControl = this.getView().byId(sId);
+                // Nur fokussieren, wenn das Control existiert UND sichtbar ist!
+                if (oControl && oControl.getVisible()) {
+                    oControl.focus();
+                    
+                    // Prüfen, ob es überhaupt eine selectText-Methode gibt (bei Inputs)
+                    if (typeof oControl.selectText === "function" && oControl.getValue()) {
+                        oControl.selectText(0, 99);
+                    }
+                }
             }.bind(this), sId, 200);
         },
 
@@ -104,6 +152,7 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
                 ScannedValue: sScannedValue,
                 FieldName: oEvent.getSource().getName(),
                 Adhoc: bIsAdhoc,
+                Ivnum: oModel.getProperty("/SelectedIvnum") || "",
                 Lgtyp: "",
                 Lgpla: ""
  
@@ -116,6 +165,7 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
                 this.getOwnerComponent().getModel("PosModel").setProperty("/Lgpla", oData.CheckBarcode.Lgpla);
                 this.getOwnerComponent().getModel("PosModel").setProperty("/Ivnum", oData.CheckBarcode.Ivnum);
                 this.getOwnerComponent().getModel("PosModel").setProperty("/Ivpos", oData.CheckBarcode.Ivpos);
+                this.getOwnerComponent().getModel("PosModel").setProperty("/Istat", oData.CheckBarcode.Istat);
                 this.getRouter().navTo("0110", {LGNUM: oData.CheckBarcode.Lgnum, LGTYP: oData.CheckBarcode.Lgtyp, LGPLA: oData.CheckBarcode.Lgpla, IVNUM: oData.CheckBarcode.Ivnum, IVPOS: oData.CheckBarcode.Ivpos}, false);
             })
             .catch(() => {
@@ -126,12 +176,14 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
         onLgtypSelect: function (oEvent) {
             var oSelectedItem = oEvent.getParameter("listItem");
             var oContext = oSelectedItem.getBindingContext();
+            var sSelectedIvnum = oContext.getProperty("Ivnum");
             var sSelectedLgtyp = oContext.getProperty("Lgtyp");
             var sSelectedLtypt = oContext.getProperty("Ltypt");
 
             var oPosModel = this.getOwnerComponent().getModel("PosModel");
             
             // Merke den selektierten Lagertyp für die Überschrift der zweiten Tabelle
+            oPosModel.setProperty("/SelectedIvnum", sSelectedIvnum);
             oPosModel.setProperty("/SelectedLgtyp", sSelectedLgtyp);
             oPosModel.setProperty("/SelectedLtypt", sSelectedLtypt || "");
             
@@ -143,6 +195,7 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
             var oBinding = oTableLgpla.getBinding("items");
             
             var aFilters = [
+                new sap.ui.model.Filter("Ivnum", sap.ui.model.FilterOperator.EQ, sSelectedIvnum),
                 new sap.ui.model.Filter("Lgtyp", sap.ui.model.FilterOperator.EQ, sSelectedLgtyp)
             ];
             

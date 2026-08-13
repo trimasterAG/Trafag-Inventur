@@ -116,7 +116,7 @@
                         
                         
                         <Label text="{i18n>labMenge}"/>
-                        <Input id="inpMenge" value="{PosModel>/Menge}" placeholder="{i18n>mengePlaceholder}" name='Menge' submit="onScan" editable="{= !${PosModel>/Istat} }">
+                        <Input id="inpMenge" value="{PosModel>/Menge}" placeholder="{i18n>mengePlaceholder}" name='Menge' submit="onScan" editable="{= !${PosModel>/bIsCounted} }">
                             <layoutData>
                                 <layout:GridData span="XL2 L2 M3 S4"/>
                             </layoutData>
@@ -130,7 +130,7 @@
                             text="{i18n>artikelGez}"
                             type="Warning"
                             showIcon="true"
-                            visible="{PosModel>/Istat}" 
+                            visible="{PosModel>/bIsCounted}" 
                             class="sapUiSmallMargin">
                             <layoutData>
                                 <layout:GridData span="XL12 L12 M12 S12"/>
@@ -142,9 +142,9 @@
                 <Bar class="functionBar">
                     <contentMiddle>
                         
-                        <Button class="pushBtn" icon="sap-icon://navigation-right-arrow"  type="Emphasized" text="{i18n>btnEnter}" press="onEnter" visible="{= !${PosModel>/Istat} }"/>
-                        <Button class="pushBtn" text="{i18n>btnChange}" type="Reject" visible="{= ${PosModel>/Istat} }" press="onChange"/>
-                        <Button class="pushBtn" text="{i18n>btnDelete}" type="Accept" visible="{= ${PosModel>/Istat} }" press="onDelete"/>
+                        <Button class="pushBtn" icon="sap-icon://navigation-right-arrow"  type="Emphasized" text="{i18n>btnEnter}" press="onEnter" visible="{= !${PosModel>/bIsCounted} }"/>
+                        <Button class="pushBtn" text="{i18n>btnChange}" type="Reject" visible="{= ${PosModel>/bIsCounted} }" press="onChange"/>
+                        <Button class="pushBtn" text="{i18n>btnDelete}" type="Accept" visible="{= ${PosModel>/bIsCounted} }" press="onDelete"/>
                     </contentMiddle>
                 </Bar>               
             </VBox>

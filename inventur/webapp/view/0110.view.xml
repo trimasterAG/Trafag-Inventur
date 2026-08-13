@@ -59,7 +59,8 @@
                     </f:content>
                 </f:SimpleForm>
                 <Table id="idCountedItemsTable" 
-                            items="{/CountedItemsSet}" 
+                            items="{ path: '/CountedItemsSet',
+                                   sorter: [{ path: 'Istat', descending: false }] }"     
                             noDataText="{i18n>noDataCounted}">
                     <columns>
                         <Column width="30%">
@@ -92,7 +93,10 @@
                                 <Text text="{=${Charg} !== '' ? parseFloat(${Charg}) : '' }" />
                                 <Text text="{Sobkz} ({Sonum})" visible="{=${Sobkz} !== ''}"/>
                                 <Text text="{Letyp}"/>
-                                <ObjectNumber number="{Menge}" unit="{Meins}"/>
+                                <VBox>
+                                    <ObjectNumber number="{Menge}" unit="{Meins}" visible="{= ${Istat} !== 'N' }"/>
+                                    <Text text="NZ" visible="{= ${Istat} === 'N' }"/>
+                                </VBox>
                                 <Text text="{
                                                 path: 'Wdatu', 
                                                 type: 'sap.ui.model.odata.type.DateTime',

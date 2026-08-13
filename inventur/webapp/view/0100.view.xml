@@ -19,6 +19,7 @@
         <content>
             <VBox>
                 <f:SimpleForm editable="true"
+                              visible="{= ${PosModel>/Adhoc} === 'X' || ${PosModel>/bShowBins} === true }"
                               layout="ResponsiveGridLayout"
                               labelSpanXL="2"
                               labelSpanL="2"
@@ -39,60 +40,68 @@
                     </f:content>
                 </f:SimpleForm>
 
-                <Table id="idLgtypTable" 
-                        items="{/StorageTypesSet}" 
-                        itemPress="onLgtypSelect" 
-                        mode="SingleSelectMaster"
-                        visible="{= !${PosModel>/bShowBins} }">
-                <headerToolbar>
-                    <OverflowToolbar>
-                        <Title text="{i18n>titleTypes}" level="H2"/>
-                    </OverflowToolbar>
-                </headerToolbar>
-                <columns>
-                    <Column><Text text="{i18n>colLgtyp}"/></Column>
-                    <Column><Text text="{i18n>colIvges}"/></Column>
-                    <Column><Text text="{i18n>colIvgez}"/></Column>
-                    <Column><Text text="{i18n>colIvoff}"/></Column>
-                </columns>
-                <items>
-                    <ColumnListItem type="Navigation" press="onLgtypSelect">
-                        <cells>
-                            <ObjectIdentifier title="{Lgtyp}" text="{Ltypt}"/>
-                            <Text text="{Ivges}"/>
-                            <Text text="{Ivgez}"/>
-                            <Text text="{Ivoff}"/>
-                        </cells>
-                    </ColumnListItem>
-                </items>
-            </Table>
+                <VBox visible="{= !${PosModel>/Adhoc} }">
 
-            <Table id="idLgplaTable" 
-                   items="{/StorageBinsSet}" 
-                   visible="{PosModel>/bShowBins}">
-                <headerToolbar>
-                    <OverflowToolbar>
-                        <Button icon="sap-icon://navigation-left-arrow" press="onBackToLgtyp"/>
-                        <Title text="{= 'Plätze für Typ: ' + ${PosModel>/SelectedLgtyp} + ' - ' + ${PosModel>/SelectedLtypt} }" level="H2"/>
-                    </OverflowToolbar>
-                </headerToolbar>
-                <columns>
-                    <Column><Text text="{i18n>colLgpla}"/></Column>
-                    <Column><Text text="{i18n>colIvges}"/></Column>
-                    <Column><Text text="{i18n>colIvgez}"/></Column>
-                    <Column><Text text="{i18n>colIvoff}"/></Column>
-                </columns>
-                <items>
-                    <ColumnListItem>
-                        <cells>
-                            <Text text="{Lgpla}"/>
-                            <Text text="{Ivges}"/>
-                            <Text text="{Ivgez}"/>
-                            <Text text="{Ivoff}"/>
-                        </cells>
-                    </ColumnListItem>
-                </items>
-            </Table>
+                    <Table id="idLgtypTable" 
+                            items="{/StorageTypesSet}" 
+                            itemPress="onLgtypSelect" 
+                            mode="SingleSelectMaster"
+                            visible="{= !${PosModel>/bShowBins} }">
+                        <headerToolbar>
+                            <OverflowToolbar>
+                                <Title text="{i18n>titleTypes}" level="H2"/>
+                            </OverflowToolbar>
+                        </headerToolbar>
+                        <columns>
+                            <Column><Text text="{i18n>colIvnum}"/></Column>
+                            <Column><Text text="{i18n>colUname}"/></Column>
+                            <Column><Text text="{i18n>colLgtyp}"/></Column>
+                            <Column><Text text="{i18n>colIvges}"/></Column>
+                            <Column><Text text="{i18n>colIvgez}"/></Column>
+                            <Column><Text text="{i18n>colIvoff}"/></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem type="Navigation" press="onLgtypSelect">
+                                <cells>
+                                    <Text text="{Ivnum}"/>
+                                    <Text text="{Uname}"/>
+                                    <ObjectIdentifier title="{Lgtyp}" text="{Ltypt}"/>
+                                    <Text text="{Ivges}"/>
+                                    <Text text="{Ivgez}"/>
+                                    <Text text="{Ivoff}"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+
+                    <Table id="idLgplaTable" 
+                        items="{/StorageBinsSet}" 
+                        visible="{PosModel>/bShowBins}">
+                        <headerToolbar>
+                            <OverflowToolbar>
+                                <Button icon="sap-icon://navigation-left-arrow" press="onBackToLgtyp"/>
+                                <Title text="{= 'Plätze für Typ: ' + ${PosModel>/SelectedLgtyp} + ' - ' + ${PosModel>/SelectedLtypt} + ' - ' + ' IV-Beleg: ' + ${PosModel>/SelectedIvnum} }" level="H2"/>
+                            </OverflowToolbar>
+                        </headerToolbar>
+                        <columns>
+                            <Column><Text text="{i18n>colLgpla}"/></Column>
+                            <Column><Text text="{i18n>colIvges}"/></Column>
+                            <Column><Text text="{i18n>colIvgez}"/></Column>
+                            <Column><Text text="{i18n>colIvoff}"/></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem>
+                                <cells>
+                                    <Text text="{Lgpla}"/>
+                                    <Text text="{Ivges}"/>
+                                    <Text text="{Ivgez}"/>
+                                    <Text text="{Ivoff}"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+
+                </VBox>
                   
             </VBox>
         </content>

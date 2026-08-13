@@ -41,8 +41,8 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
                     Matnr: "", Maktx: "", Charg: "", Werks: "", Lgort: "",
                     Letyp: "", Xchpf: "", Sobkz: "", Sonum: "", Meins: "",
                     Bestq: "", Hsdat: "", Vfdat: "", Menge: "", 
-                    Adhoc: "",
-                    Istat: false,
+                    Adhoc: "", Istat: "",
+                    bIsCounted : false,
                     bConfirmMode: false,
                     bCancelMode: false,
                     bIsUpdate: false
@@ -55,7 +55,7 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
                 oPosModel.setProperty("/Lgpla", sLgpla);
                 oPosModel.setProperty("/Ivnum", sIvnum);
                 oPosModel.setProperty("/Ivpos", sIvpos);
-                oPosModel.setProperty("/Istat", false);
+                oPosModel.setProperty("/bIsCounted", false);
             }
 
             var aFilters = [];
@@ -143,6 +143,7 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
                 ScannedValue: sScannedValue,
                 FieldName: oEvent.getSource().getName(),
                 Adhoc: this.getOwnerComponent().getModel("PosModel").getProperty("/Adhoc"),
+                Ivnum: sIvnum,
                 Lgtyp: sLgtyp,
                 Lgpla: sLgpla
                 
@@ -159,6 +160,7 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
                 this.getOwnerComponent().getModel("PosModel").setProperty("/Meins", oData.CheckBarcode.Meins);
                 this.getOwnerComponent().getModel("PosModel").setProperty("/Werks", oData.CheckBarcode.Werks);
                 this.getOwnerComponent().getModel("PosModel").setProperty("/Bestq", oData.CheckBarcode.Bestq);
+                this.getOwnerComponent().getModel("PosModel").setProperty("/Istat", oData.CheckBarcode.Istat);
 
                 let oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({pattern: "dd.MM.yyyy"});
                 let sFormattedHsdat = oDateFormat.format(oData.CheckBarcode.Hsdat);
@@ -169,31 +171,59 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
 
                 var oTable = this.getView().byId("idCountedItemsTable");
                 var aContexts = oTable.getBinding("items").getContexts(); // Holt alle aktuell geladenen Zeilen
+                var aItems = aContexts.map(function(c) { return c.getObject(); }); // Alle Zeilen als Array holen
 
-                for (var i = 0; i < aContexts.length; i++) {
-                    var oRowData = aContexts[i].getObject(); 
+                // Suchwerte bereinigen
+                var sMatnrScan = oData.CheckBarcode.Matnr ? String(oData.CheckBarcode.Matnr).replace(/^0+/, "") : "";
+                var sSonumScan = oData.CheckBarcode.Sonum ? String(oData.CheckBarcode.Sonum).replace(/^0+/, "") : "";
+                var sBestqScan = oData.CheckBarcode.Bestq || "";
+                var sChargScan = oData.CheckBarcode.Charg || "";
 
-                    // Materialnummern bereinigen (Führende Nullen entfernen)
-                    var sMatnrRow  = oRowData.Matnr ? String(oRowData.Matnr).replace(/^0+/, "") : "";
-                    var sMatnrScan = oData.CheckBarcode.Matnr ? String(oData.CheckBarcode.Matnr).replace(/^0+/, "") : "";
+                var oFoundRow = null;
 
-                    // Bestandsqualifikation holen
+                // Ungezählte Zeile suchen (Istat === 'N')
+                oFoundRow = aItems.find(function(oRowData) {
+                    var sMatnrRow = oRowData.Matnr ? String(oRowData.Matnr).replace(/^0+/, "") : "";
+                    var sSonumRow = oRowData.Sonum ? String(oRowData.Sonum).replace(/^0+/, "") : "";
                     var sBestqRow = oRowData.Bestq || "";
-                    var sBestqScan = oData.CheckBarcode.Bestq || "";
+                    var sChargRow = oRowData.Charg || "";
+                    
+                    return (sMatnrRow === sMatnrScan && sSonumRow === sSonumScan && sBestqRow === sBestqScan && sChargRow === sChargScan && oRowData.Istat === 'N');
+                });
 
-                    // Sonderbestandsnummern bereinigen (Führende Nullen entfernen)
-                    var sSonumRow  = oRowData.Sonum ? String(oRowData.Sonum).replace(/^0+/, "") : "";
-                    var sSonumScan = oData.CheckBarcode.Sonum ? String(oData.CheckBarcode.Sonum).replace(/^0+/, "") : "";
+                // Bereits gezählte Zeile suchen (Istat !== 'N')
+                if (!oFoundRow) {
+                    oFoundRow = aItems.find(function(oRowData) {
+                        var sMatnrRow = oRowData.Matnr ? String(oRowData.Matnr).replace(/^0+/, "") : "";
+                        var sSonumRow = oRowData.Sonum ? String(oRowData.Sonum).replace(/^0+/, "") : "";
+                        var sBestqRow = oRowData.Bestq || "";
+                        var sChargRow = oRowData.Charg || "";
+                        
+                        return (sMatnrRow === sMatnrScan && sSonumRow === sSonumScan && sBestqRow === sBestqScan && sChargRow === sChargScan);
+                    });
+                }
 
-                    // Charge holen (Falls undefined/null, mache einen leeren String daraus)
-                    var sChargRow  = oRowData.Charg || "";
-                    var sChargScan = oData.CheckBarcode.Charg || "";
+                var oPosModel = this.getOwnerComponent().getModel("PosModel");
 
-                    if (sMatnrRow === sMatnrScan && sBestqRow === sBestqScan && sSonumRow === sSonumScan && sChargRow === sChargScan) { 
-                        this.getOwnerComponent().getModel("PosModel").setProperty("/Istat", true);
-                        this.getOwnerComponent().getModel("PosModel").setProperty("/Menge", oRowData.Menge);
-                        break;
-                    }
+                if (oFoundRow) {
+                    // Den originalen Backend-Status merken (z.B. 'N' oder 'Z')
+                    oPosModel.setProperty("/Istat", oFoundRow.Istat);
+                    
+                    // Boolean-Wert für die View 0120 setzen
+                    var bIsCounted = (oFoundRow.Istat !== 'N');
+                    oPosModel.setProperty("/bIsCounted", bIsCounted);
+                    oPosModel.setProperty("/bIsUpdate", bIsCounted); // Für den späteren Speicher-Aufruf
+                    
+                    // Menge nur füllen, wenn sie schon gezählt wurde
+                    oPosModel.setProperty("/Menge", bIsCounted ? oFoundRow.Menge : "");
+                    
+                    // Die exakte Inventurposition (Ivpos) der gefundenen Zeile übernehmen!
+                    oPosModel.setProperty("/Ivpos", oFoundRow.Ivpos);
+                } else {
+                    oPosModel.setProperty("/Istat", "N");
+                    oPosModel.setProperty("/bIsCounted", false);
+                    oPosModel.setProperty("/bIsUpdate", false);
+                    oPosModel.setProperty("/Menge", "");
                 }
 
                 this.getRouter().navTo("0120", {LGNUM: sLgnum, LGTYP: sLgtyp, LGPLA: sLgpla, IVNUM: sIvnum, IVPOS: sIvpos, MATNR: oData.CheckBarcode.Matnr}, false);
@@ -232,6 +262,7 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
                 this.getView().setBusy(false);
 
                 oModel.setProperty("/Ivnum", "");
+                oModel.setProperty("/Lgpla", "");
                 
                 this.getView().getModel("appHeaderInfo").setProperty("/successMessage", "Inventur erfolgreich abgeschlossen!");
                 this.getRouter().navTo("0100", {}, true);
@@ -307,7 +338,8 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
             oModel.setProperty("/Hsdat", "");
             oModel.setProperty("/Vfdat", "");
             oModel.setProperty("/Menge", "");
-            oModel.setProperty("/Istat", false);
+            oModel.setProperty("/Istat", "");
+            oModel.setProperty("/bIsCounted", false);
             oModel.setProperty("/bConfirmMode", false);
             oModel.setProperty("/bCancelMode", false);
 

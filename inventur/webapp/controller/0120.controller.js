@@ -25,7 +25,7 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
             this._showMessageAtStart();
 
             var oPosModel = this.getOwnerComponent().getModel("PosModel");
-            var bIsUpdate = oPosModel.getProperty("/Istat");
+            var bIsUpdate = oPosModel.getProperty("/bIsCounted");
             
             this.getView().byId("inpMenge").setValueState("None");
 
@@ -89,7 +89,7 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
                 success: function(oData, response) {
                     this.getView().setBusy(false);
                     
-                    oPosModel.setProperty("/Istat", true);
+                    oPosModel.setProperty("/bIsCounted", true);
 
                     this.getView().getModel("appHeaderInfo").setProperty("/successMessage", "Zählung erfolgreich gespeichert");
 
@@ -115,7 +115,7 @@ function (Fragment, App, JSONModel, Filter, FilterOperator, MessageBox, MessageT
 
         onChange: function(){
             var oModel = this.getView().getModel("PosModel");
-            oModel.setProperty("/Istat", false);
+            oModel.setProperty("/bIsCounted", false);
             oModel.setProperty("/bIsUpdate", true); 
 
             this._setFocus("inpMenge");
